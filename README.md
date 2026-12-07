@@ -9,7 +9,7 @@ Command-line To-Do List Manager (`todo.sh`) for the UNIX Systems module (CS11005
 
 ## Team
 
-| Name | Student ID | Role | Branch |
+| Name | Student ID | Role |
 |---|---|---|---|
 | [Nahiyan Alim Khandaker] | [2745881] | Core script & argument parsing |
 | [Oliver Donaldson] | [2728562] | Task CRUD (add / modify / delete / complete) |
