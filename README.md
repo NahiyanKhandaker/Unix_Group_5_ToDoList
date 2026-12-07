@@ -14,8 +14,8 @@ Command-line To-Do List Manager (`todo.sh`) for the UNIX Systems module (CS11005
 | [Nahiyan Alim Khandaker] | [2745881] | Core script & argument parsing | `person1-core` |
 | [Oliver Donaldson] | [2728562] | Task CRUD (add / modify / delete / complete) | `person2-crud` |
 | [Wisdom Odukudu] | [2774152] | Recurrence & date logic | `person3-recurrence` |
-| [Name 4] | [ID] | View / filter / sort / search | `person4-display` |
+| [Luca Josh] | [2738281] | View / filter / sort / search | `person4-display` |
 | [Reuben Clarke] | [2736166] | Man page & group report | `person5-docs` |
-| [Name 6] | [ID] | Bonus feature, QA, demo video | `person6-bonus` |
+| [Ronal Ryab] | [2689307] | Bonus feature, QA, demo video | `person6-bonus` |
 
 ## Repository structure
