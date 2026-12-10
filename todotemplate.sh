@@ -1,68 +1,141 @@
 #!/bin/bash
 
-# Variables
-choice=0
-task=""
+# =============================
+# TODO LIST PROGRAM
+#==============================
 
-# Functions
+#Variables 
+LIST_DIR="./lists"
+LIST=""
+TASK=""
+
+# =============================
+# Function for displaying help
+# =============================
+
+show_help() {
+    echo "TODO LIST PROGRAM"
+    echo "USAGE: ./todo.sh [OPTIONS]"
+    echo ""
+    echo "--list NAME        Select a TODO list"
+    echo "--add TASK        Add a new task"
+    echo "--view        View tasks"
+    echo "--complete ID        Mark a task as completed"
+    echo "--delete TASK        Delete a task"
+    echo "--search KEYWORD        Search tasks"
+    echo "--help        Display help"
+}
+
+# ============================
+# Functions for list management
+# ============================
+
+create_list() {
+    # TODO: Create a new list file
+}
+
+select_list() {
+    # TODO: Select an existing list
+}
+
+# ==============================
+# Functions for task management
+# ==============================
 
 add_task() {
-    echo "Enter task to add:"
-    read task
-
-    # TODO: Add task
+    # TODO: Add a task to the selected list
 }
 
 view_tasks() {
-    echo "Displaying tasks..."
-
-    # TODO: Display all tasks
+    # TODO: Display the tasks
 }
 
-remove_task() {
-    echo "Enter task number to remove:"
-    read task
-
-    # TODO: Remove selected task
+delete_task() {
+    # TODO: Delete a task
 }
 
-# Main program
+complete_task() {
+    # TODO: Marks a task as completed
+}
 
-while [ "$choice" != 4 ]
-do
-    echo ""
-    echo "========== TODO LIST =========="
-    echo "1. Add Task"
-    echo "2. View Tasks"
-    echo "3. Remove Task"
-    echo "4. Exit"
-    echo "==============================="
+update_task() {
+    # TODO: Update an existing task
+}
 
-    echo -n "Enter choice: "
-    read choice
+# =============================
+# Function for searching
+# =============================
 
-    case $choice in
+search_tasks() {
+    # TODO: Search tasks by ketword or tag
+}
 
-        1)
-            add_task
-            ;;
+# ===============================
+# Functions for argument parsing
+# ===============================
 
-        2)
-            view_tasks
-            ;;
+parse_arguments() {
 
-        3)
-            remove_task
-            ;;
+    while [[ $# -gt 0 ]]
+    do
 
-        4)
-            echo "Goodbye!"
-            ;;
+        case "$1" in
 
-        *)
-            echo "Invalid choice! Try again."
-            ;;
+            --list)
+                # TODO: Reads list name
+                shift
+                ;;
 
-    esac
+            --add)
+                # TODO: Reads task description
+                shift
+                ;;
 
-done
+            --view)
+                #TODO: Set view option
+                shift
+                ;;
+
+            --delete)
+                # TODO: Read task ID
+                shift
+                ;;
+
+            --complete)
+                # TODO: Read task ID
+                shift
+                ;;
+
+            --search)
+                # TODO: Read search keyword
+                shift
+                ;;
+
+            --help)
+                show_help
+                exit 0
+                ;;
+
+            *)
+                echo "Error: Unknown option $1"
+                exit 1
+                ;;
+
+        esac
+
+    done
+}
+
+# ==================
+# The main program
+# ==================
+
+main() {
+    # TODO: Initialise program
+
+    # TODO: Parse command-line arguments
+
+    # TODO: Execute requested operation
+}
+
+main "$@"
