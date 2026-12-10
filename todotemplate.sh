@@ -1,71 +1,68 @@
 #!/bin/bash
 
-# Array to store tasks
-declare -a tasks=()
+# Variables
+choice=0
+task=""
 
-# Display menu
-display_menu() {
-    echo "======================"
-    echo "       TODO LIST      "
-    echo "======================"
-    echo "1. Add task"
-    echo "2. View tasks"
-    echo "3. Remove task"
-    echo "4. Exit"
-    echo "======================"
-}
+# Functions
 
-# Add a task
 add_task() {
-    echo "Enter task:"
+    echo "Enter task to add:"
     read task
 
-    # TODO: Add task to array
-
+    # TODO: Add task
 }
 
-# View all tasks
 view_tasks() {
-    echo "Your Tasks:"
+    echo "Displaying tasks..."
 
-    # TODO: Loop through array and display tasks
-
+    # TODO: Display all tasks
 }
 
-# Remove a task
 remove_task() {
     echo "Enter task number to remove:"
-    read task_num
+    read task
 
     # TODO: Remove selected task
-
 }
 
-# Main program loop
-while true
-do
-    display_menu
+# Main program
 
-    echo "Choose an option:"
+while [ "$choice" != 4 ]
+do
+    echo ""
+    echo "========== TODO LIST =========="
+    echo "1. Add Task"
+    echo "2. View Tasks"
+    echo "3. Remove Task"
+    echo "4. Exit"
+    echo "==============================="
+
+    echo -n "Enter choice: "
     read choice
 
     case $choice in
+
         1)
             add_task
             ;;
+
         2)
             view_tasks
             ;;
+
         3)
             remove_task
             ;;
+
         4)
-            echo "Exiting TODO List..."
-            exit 0
+            echo "Goodbye!"
             ;;
+
         *)
-            echo "Invalid option!"
+            echo "Invalid choice! Try again."
             ;;
+
     esac
 
 done
