@@ -1,102 +1,71 @@
-#!/usr/bin/env bash
-# todo.sh — Command-line To-Do List Manager
-# CS11005 UNIX Systems — Group 5
-# See SPEC.md for the agreed interface.
+#!/bin/bash
 
-set -u
+# Array to store tasks
+declare -a tasks=()
 
-LIST_NAME=""
-ACTION=""
-DUE=""
-PRIORITY=""
-TAG=""
-SORT=""
-REPEAT=""
-ARGS=()
-
-# ---------- Person 1: argument parsing and helpers ----------
-
-usage() {
-    cat <<'EOF'
-Usage:
-  ./todo.sh --list NAME --add "Title" [--due YYYY-MM-DD] [--priority high|medium|low]
-            [--tag tag1,tag2] [--repeat daily|weekly|monthly]
-  ./todo.sh --list NAME --modify ID [--due YYYY-MM-DD] [--priority ...] [--tag ...]
-  ./todo.sh --list NAME --delete ID
-  ./todo.sh --list NAME --complete ID
-  ./todo.sh --list NAME --view [--priority ...] [--tag ...] [--sort due|priority]
-  ./todo.sh --list NAME --search "keyword"
-  ./todo.sh --help
-EOF
+# Display menu
+display_menu() {
+    echo "======================"
+    echo "       TODO LIST      "
+    echo "======================"
+    echo "1. Add task"
+    echo "2. View tasks"
+    echo "3. Remove task"
+    echo "4. Exit"
+    echo "======================"
 }
 
-parse_args() {
-    while [ $# -gt 0 ]; do
-        case "$1" in
-            --list)      LIST_NAME="$2"; shift 2 ;;
-            --add)       ACTION="add";      ARGS+=("$2"); shift 2 ;;
-            --modify)    ACTION="modify";   ARGS+=("$2"); shift 2 ;;
-            --delete)    ACTION="delete";   ARGS+=("$2"); shift 2 ;;
-            --complete)  ACTION="complete"; ARGS+=("$2"); shift 2 ;;
-            --search)    ACTION="search";   ARGS+=("$2"); shift 2 ;;
-            --view)      ACTION="view"; shift ;;
-            --due)       DUE="$2"; shift 2 ;;
-            --priority)  PRIORITY="$2"; shift 2 ;;
-            --tag)       TAG="$2"; shift 2 ;;
-            --sort)      SORT="$2"; shift 2 ;;
-            --repeat)    REPEAT="$2"; shift 2 ;;
-            --help)      usage; exit 0 ;;
-            *) echo "Error: unknown option $1" >&2; usage; exit 1 ;;
-        esac
-    done
-    if [ -z "$LIST_NAME" ]; then
-        echo "Error: --list NAME is required" >&2
-        exit 1
-    fi
+# Add a task
+add_task() {
+    echo "Enter task:"
+    read task
+
+    # TODO: Add task to array
+
 }
 
-get_list_file() {
-    mkdir -p lists
-    echo "lists/${LIST_NAME}.txt"
+# View all tasks
+view_tasks() {
+    echo "Your Tasks:"
+
+    # TODO: Loop through array and display tasks
+
 }
 
-# ---------- Person 2: CRUD ----------
+# Remove a task
+remove_task() {
+    echo "Enter task number to remove:"
+    read task_num
 
-add_task()       { echo "TODO(Person 2): add_task $*"; }
-modify_task()    { echo "TODO(Person 2): modify_task $*"; }
-delete_task()    { echo "TODO(Person 2): delete_task $*"; }
-complete_task()  { echo "TODO(Person 2): complete_task $*"; }
+    # TODO: Remove selected task
 
-# ---------- Person 3: dates and recurrence ----------
+}
 
-next_due_date()  { echo "TODO(Person 3): next_due_date $*"; }
-is_overdue()     { echo "TODO(Person 3): is_overdue $*"; }
+# Main program loop
+while true
+do
+    display_menu
 
-# ---------- Person 4: display, filter, sort, search ----------
+    echo "Choose an option:"
+    read choice
 
-view_tasks()     { echo "TODO(Person 4): view_tasks $*"; }
-filter_tasks()   { echo "TODO(Person 4): filter_tasks $*"; }
-sort_tasks()     { echo "TODO(Person 4): sort_tasks $*"; }
-search_tasks()   { echo "TODO(Person 4): search_tasks $*"; }
-
-# ---------- Person 6: bonus ----------
-
-archive_task()   { echo "TODO(Person 6): archive_task $*"; }
-
-# ---------- Main dispatcher (Person 1) ----------
-
-main() {
-    parse_args "$@"
-    LIST_FILE=$(get_list_file)
-    case "$ACTION" in
-        add)      add_task "${ARGS[@]}" ;;
-        modify)   modify_task "${ARGS[@]}" "$DUE" "$PRIORITY" "$TAG" ;;
-        delete)   delete_task "${ARGS[@]}" ;;
-        complete) complete_task "${ARGS[@]}" ;;
-        view)     view_tasks "$PRIORITY" "$TAG" "$SORT" ;;
-        search)   search_tasks "${ARGS[@]}" ;;
-        "")       echo "Error: no action given" >&2; usage; exit 1 ;;
+    case $choice in
+        1)
+            add_task
+            ;;
+        2)
+            view_tasks
+            ;;
+        3)
+            remove_task
+            ;;
+        4)
+            echo "Exiting TODO List..."
+            exit 0
+            ;;
+        *)
+            echo "Invalid option!"
+            ;;
     esac
-}
 
-main "$@"
+done
