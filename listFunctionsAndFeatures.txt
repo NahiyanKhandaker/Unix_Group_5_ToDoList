@@ -1,0 +1,50 @@
+SCROLL TO BOTTOM FOR EVERYTHING WE NEED DONE BY THE 13TH
+
+Guys so basically program should be able too:
+1. create & manage multiple TODO lists, each as their own seperate file
+  a} Allow users to select list via command-line options
+
+2. Allow users to add new tasks to a list, specifying details like:
+  a} Due dates, Priority levels, Category tags etc
+
+3. Letting users modify tasks like changing due dates, updating priority & adding/removing tags
+  a} Provide options to mark tasks as complete, delete tasks & update them
+
+4. Support recurring tasks (weekly, monthly, yearly), automatically making new one after completion
+  a} Ensuring recurring tasks generate the next due date after current one is marked as complete
+
+5. Display tasks in organised format with due date, priority & tags
+  a} Allow to filter by: due date, priority & tags
+  b} Provide sorting options by due date or priority etc.
+
+6. Add search feature allowing users to find tasks based on keywords or tags
+  a}Script should guide user with clear messages & instructions (especially when there's errors or invalid inputs)
+
+7. Script should be fully command line driven using optioms for each feature like:
+  a} #Add a task to the "work" list with a due date & priority
+     ./todo.sh --list work --add"Finish report" --due 2024-12-01 --priority high
+
+  b}#Mark a task as completed
+     ./todo.sh --list personal --complete 3
+    
+  c}#View all tasks in the "home" list, filtered by priority and sorted by due date
+     ./todo.sh --list home --view --priority high --sort due
+
+  d}#Search for the tasks containing keywork "report" in the "work" lit
+    ./todo.sh --list work --search "report"
+
+Note: MAKE SURE TO WRITE CLEAN READABLE CODE WITH COMMENTS EXPLAINING KEY SECTIONS AND HOW THEY WORK
+      DESIGN IT SO THAT IT HANDLES MULTIPLE LISTS AND LARGE NUMBERS EFFICIENTLY
+
+Your team should submit:
+1. Shell Script Files
+Ensure the main script (todo.sh) is thoroughly commented.
+Include any additional scripts or data files necessary to run the program.
+
+2. Man Page-Style Documentation
+A file providing full usage instructions and feature descriptions.
+
+3. Group Report (800–1000 words)
+Discuss design decisions, challenges encountered, and potential improvements.
+
+4. Demo Video
