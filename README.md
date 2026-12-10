@@ -17,5 +17,3 @@ Command-line To-Do List Manager (`todo.sh`) for the UNIX Systems module (CS11005
 | Luca Josh | 2738281 | View / filter / sort / search |
 | Reuben Clarke | 2736166 | Man page & group report |
 | Ronal Ryan | 2689307 | Bonus feature, QA, demo video |
-
-## Repository structure
