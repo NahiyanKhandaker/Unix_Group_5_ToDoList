@@ -217,7 +217,61 @@ view_tasks() {
 
 delete_task() {
     # TODO: Delete a task
-    :
+
+    if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
+        echo "ERROR: Please provide a task ID"
+        return 1
+    fi
+
+    # Create a temporary file
+    local temp_file
+    temp_file=$(mktemp "${LIST_FILE}.xxxxxx") || {
+        echo "ERROR: Could not create temporary list"
+        return 1
+    }
+
+    local found=0
+    local new_id=0
+    local id title due priority tags status recurrence
+
+    # Read every task from original list
+    while IFS='|' read -r id title due priority tags status recurrence || [ -n "$id" ]]; do
+
+        # Skip empty lines
+        [[ -z "$id" ]] && continue
+
+        # Skip the task that should be deleted
+        if [[ "$id" == "$TASK_ID" ]]; then
+            found=1
+            continue
+        fi
+
+        # Give the remaining task its new sequential ID
+        ((new_id++))
+
+        # Write the task to temp file
+        printf '%s|%s|%s|%s|%s|%s|%s\n' \
+            "$new_id" "$title" "$due" "$priority" \
+            "$tags" "$ststus" "$recurrence" >> "$temp_file"
+
+    done < "$LIST_FILE"
+
+    # Check whether requested task existed
+    if [[ "$found" -eq 0 ]]; then
+        rm -f "$temp_file"
+        echo "ERROR: Task ID $TASK_ID does not exist"
+        return 1
+    fi
+
+    # Replace original list with updated file
+    if mv "$temp_file" "$LIST_FILE"; then
+        echo "Task $TASK_ID deleted successfully"
+        echo "Remaining tasks have been renumbered"
+    else
+        rm -f "$temp_file"
+        echo "ERROR: Could not update TODO list"
+        return 1
+    fi
 }
 
 complete_task() {
