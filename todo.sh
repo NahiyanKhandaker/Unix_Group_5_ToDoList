@@ -82,6 +82,9 @@ select_list() {
         echo "Error: List '$LIST' does not exist."
         exit 1
     fi
+
+    #Store the path of the selected TODO list
+    LIST_FILE="$LIST_DIR/$LIST.txt"
 }
 
 # ==============================
@@ -89,8 +92,60 @@ select_list() {
 # ==============================
 
 add_task() {
-    # TODO: Add a task to the selected lis
-    :
+
+    # Check that the task description isn't empty
+    if [[ -z "$TASK" ]]; then
+        echo "ERROR: Task description musnt be empty"
+        return 1
+    fi
+
+    #Prevent pipes from disrupting file format
+    if [["$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* || "$RECURRENCE" == *"|"* ]]; then
+        echo "ERROR: Task details cannot contain |."
+        return 1
+    fi
+
+    #Validate the priority
+    if [[ -n "$PRIORITY" && ! "$PRIORITY" =~ ^(high|medium|low)$ ]]; then
+        echo "ERROR: Priority must be high, medium or low"
+        return 1
+    fi
+
+    #Validate due date
+    if [[ -n "$DUE_DATE" && ! "$DUE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+        echo "ERROR: Date must use format YYY-MM-DD"
+        return 1
+    fi
+
+    #Validate Recurrence
+    if [[ ! "$RECURRENCE" =~ ^(none|daily|weekly|monthly|yearly)$ ]]; then
+        echo "ERROR: Invalid recurrence type"
+        return 1
+    fi
+
+    #Set default priority
+    local task_priority="${PRIORITY: -medium}"
+
+    #Generate next task ID based on existing ID's
+    local task_id
+    task_id=$(awk 'NF {count++} END {print count-1}' "$LIST_FILE")
+
+    #New tasks default to incomplete
+    local status="incomplete"
+
+    #Save new task
+    if printf '%s|%s|%s|%s|%s|%s|%s\n' \
+        "$task_id" "$TASK" "$DUE_DATE" "$task_priority" \
+        "$TAGS" "$status" "$RECURRENCE" >> "$LIST_FILE"; then
+
+        echo "Task added successfully"
+        echo "Task ID: $task_id"
+        echo "Description: $TASK"
+
+    else
+        echo "ERROR: Task could not be saved"
+        return 1
+    fi
 }
 
 view_tasks() {
