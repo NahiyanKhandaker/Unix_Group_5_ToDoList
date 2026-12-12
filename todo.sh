@@ -150,7 +150,10 @@ add_task() {
     fi
 
     #Set default priority
-    local task_priority="${PRIORITY: -medium}"
+    local task_priority="medium"
+    if [[ -n "$PRIORITY" ]]; then
+        task_priority="$PRIORITY"
+    fi
 
     #Generate next task ID based on existing ID's
     local task_id
