@@ -73,7 +73,32 @@ initialise() {
 
 create_list() {
     # TODO: Create a new list file
-    :
+
+    #Check list name was provided
+    if [[ -z "$LIST" ]]; then
+        echo "ERROR: Please provide list name"
+        return 1
+    fi
+
+    #Only allow letters, numbers underscores and hyphens
+    if [[ ! "$LIST" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+        echo "ERROR: List names must only contain Numbers, Letters, - and _"
+        return 1
+    fi
+
+    #Check if list already exists
+    if [[ -f "%LIST_DIR/$LIST.txt" ]]; then
+        echo "ERROR: A list named '$LIST' already exists"
+        return 1
+    fi
+
+    #Create new list file
+    if touch "$LIST_DIR/$LIST.txt"; then
+        echo "TODO list '$LIST' created successfully"
+    else
+        echo "ERROR: List could not be created"
+        return 1
+    fi
 }
 
 select_list() {
@@ -92,7 +117,8 @@ select_list() {
 # ==============================
 
 add_task() {
-
+    #TODO: Add task to existing list
+    
     # Check that the task description isn't empty
     if [[ -z "$TASK" ]]; then
         echo "ERROR: Task description musnt be empty"
@@ -389,13 +415,19 @@ main() {
         exit 1
     fi
 
+    # Handle list creation separately because the list does not need to exist yet
+    if [[ "$ACTION" == "create" ]]; then
+        create_list
+        exit $?
+    fi
+
     # Check whether a list was selected
     if [[ -z "$LIST" ]]; then
-        echo "Error: pPlease select a TODO list using --list."
+        echo "ERROR: Please select a TODO list using --list"
         exit 1
     fi
 
-    #v Validate selected list
+    # Validate selected list
     select_list
 
     # TODO: Execute requested operation
