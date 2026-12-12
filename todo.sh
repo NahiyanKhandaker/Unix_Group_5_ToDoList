@@ -113,6 +113,11 @@ modify_task() {
     :
 }
 
+sort_tasks() {
+    # TODO: Sorts tasks by due date/priority
+    :
+}
+
 # =============================
 # Function for searching
 # =============================
@@ -256,12 +261,24 @@ parse_arguments() {
                 fi
 
                 SORT="$2"
+                ACTIO="sort"
                 shift 2
                 ;;
 
             --help)
                 show_help
                 exit 0
+                ;;
+
+            --create)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "Error: Missing list name."
+                    exit 1
+                fi
+
+                LIST="$2"
+                ACTION="create"
+                shift 2
                 ;;
 
             *)
@@ -351,6 +368,14 @@ main() {
 
         search)
             search_tasks
+            ;;
+
+        sort)
+            sort_tasks
+            ;;
+
+        create)
+            create_list
             ;;
     esac
 }
