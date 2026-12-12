@@ -157,7 +157,7 @@ add_task() {
 
     #Generate next task ID based on existing ID's
     local task_id
-    task_id=$(awk 'NF {count++} END {print count-1}' "$LIST_FILE")
+    task_id=$(awk 'NF {count++} END {print count+1}' "$LIST_FILE")
 
     #New tasks default to incomplete
     local status="incomplete"
