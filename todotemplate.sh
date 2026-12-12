@@ -113,7 +113,7 @@ parse_arguments() {
 
             --add)
                 # TODO: Reads task description
-                if [[-z "$2" || "$2" == --* ]]; then
+                if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing task description"
                     exit 1
                 fi
@@ -172,7 +172,7 @@ parse_arguments() {
                 fi
 
                 ACTION="search"
-                TASK_ID="$2"
+                KEYWORD="$2"
                 shift 2
                 ;;
 
@@ -226,7 +226,7 @@ main() {
             ;;
 
         view)
-            ciew_tasks
+            view_tasks
             ;;
 
         delete)
