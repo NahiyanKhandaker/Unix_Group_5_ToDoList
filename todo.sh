@@ -117,7 +117,7 @@ select_list() {
 # ==============================
 
 add_task() {
-    #TODO: Add task to existing list
+    # TODO: Add task to existing list
     
     # Check that the task description isn't empty
     if [[ -z "$TASK" ]]; then
@@ -125,44 +125,44 @@ add_task() {
         return 1
     fi
 
-    #Prevent pipes from disrupting file format
+    # Prevent pipes from disrupting file format
     if [["$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* || "$RECURRENCE" == *"|"* ]]; then
         echo "ERROR: Task details cannot contain |."
         return 1
     fi
 
-    #Validate the priority
+    # Validate the priority
     if [[ -n "$PRIORITY" && ! "$PRIORITY" =~ ^(high|medium|low)$ ]]; then
         echo "ERROR: Priority must be high, medium or low"
         return 1
     fi
 
-    #Validate due date
+    # Validate due date
     if [[ -n "$DUE_DATE" && ! "$DUE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
         echo "ERROR: Date must use format YYY-MM-DD"
         return 1
     fi
 
-    #Validate Recurrence
+    #V alidate Recurrence
     if [[ ! "$RECURRENCE" =~ ^(none|daily|weekly|monthly|yearly)$ ]]; then
         echo "ERROR: Invalid recurrence type"
         return 1
     fi
 
-    #Set default priority
+    # Set default priority
     local task_priority="medium"
     if [[ -n "$PRIORITY" ]]; then
         task_priority="$PRIORITY"
     fi
 
-    #Generate next task ID based on existing ID's
+    # Generate next task ID based on existing ID's
     local task_id
     task_id=$(awk 'NF {count++} END {print count+1}' "$LIST_FILE")
 
-    #New tasks default to incomplete
+    # New tasks default to incomplete
     local status="incomplete"
 
-    #Save new task
+    # Save new task
     if printf '%s|%s|%s|%s|%s|%s|%s\n' \
         "$task_id" "$TASK" "$DUE_DATE" "$task_priority" \
         "$TAGS" "$status" "$RECURRENCE" >> "$LIST_FILE"; then
@@ -179,7 +179,40 @@ add_task() {
 
 view_tasks() {
     # TODO: Display the tasks
-    :
+
+    # Check if list contains tasks
+    if [[ ! -s "$LIST_FILE" ]]; then
+        echo "This TODO list is empty"
+        return 1
+    fi
+
+    echo "========================================"
+    echo "TODO list: $LIST"
+    echo "========================================"
+
+    # Read and display each task
+    while IFS='|' read -r id title due priority tags status recurrence; do
+
+        # Skip empty lines
+        [[ -z "$id" ]] && continue
+
+        # Display optional fields as N/A when empty
+        due="${due:-N/A}"
+        priority="${priority:-N/A}"
+        tags="${tags:-N/A}"
+        recurrence="${recurrence:-N/A}"
+
+        echo ""
+        echo "ID:          $id"
+        echo "Task:        $title"
+        echo "Due Date:    $due"
+        echo "Priority:    $priority"
+        echo "Tags:        $tags"
+        echo "Status:      $status"
+        echo "Recurrence:  $recurrence"
+        echo "----------------------------------------"
+
+    done < "$LIST_FILE"
 }
 
 delete_task() {
