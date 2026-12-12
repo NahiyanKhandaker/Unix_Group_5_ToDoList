@@ -276,7 +276,65 @@ delete_task() {
 
 complete_task() {
     # TODO: Marks a task as completed
-    :
+
+    # Check that a valid ID is provided
+    if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
+        echo "ERROR: Please provide task ID"
+        return 1
+    fi
+
+    local temp_file
+    temp_file=$(mktemp "${LIST_FILE}.XXXXXX") || {
+        echo "ERROR: Could not create temporary file"
+        return 1
+        
+    }
+
+    local found=0
+    local id title due priority tags status recurrence
+
+    # Read each task
+    while IFS='|' read -r id title due priority tags status recurrence || [[ -n "$id" ]]; do
+
+        [[ -z "$id" ]] && continue
+
+        # Find the requested task
+        if [[ "$id" == "$TASK_ID" ]]; then
+            found 1
+
+            # Check whether it is already complete
+            if [[ "$status" == "complete" ]]; then
+                rm -f "$temp_file"
+                echo "Task $TASK_ID is already complete"
+                return 0
+            fi
+
+            # Update its status
+            status="complete"
+        fi
+
+        # Write the task, preserving all other info
+        printf '%s|%s|%s|%s|%s|%s|%s\n' \
+            "$id" "$title" "$due" "$priority" \
+            "$tags" "$status" "$recurrence" >> "$temp_file"
+
+    done < "$LIST_FILE"
+
+    # Check whether task existed
+    if [[ "$found" -eq 0 ]]; then
+        rm -f "$temp_file"
+        echo "ERROR: Task ID $TASK_ID does not exist"
+        return 1
+    fi
+
+    # Replace the original list
+    if mv "$temp_file" "$LIST_FILE"; then
+        echo "Task $TASK_ID marked as complete"
+    else
+        rm -f "$temp_file"
+        echo "ERROR: Could not update the TODO list"
+        return 1
+    fi
 }
 
 modify_task() {
