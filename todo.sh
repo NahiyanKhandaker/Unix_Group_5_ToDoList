@@ -225,7 +225,7 @@ delete_task() {
 
     # Create a temporary file
     local temp_file
-    temp_file=$(mktemp "${LIST_FILE}.xxxxxx") || {
+    temp_file=$(mktemp "${LIST_FILE}.XXXXXX") || {
         echo "ERROR: Could not create temporary list"
         return 1
     }
