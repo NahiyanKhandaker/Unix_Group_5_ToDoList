@@ -73,6 +73,7 @@ initialise() {
 
 create_list() {
     # TODO: Create a new list file
+    :
 }
 
 select_list() {
