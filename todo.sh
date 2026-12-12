@@ -12,22 +12,48 @@ ACTION=""
 TASK_ID=""
 KEYWORD=""
 
+# Optional Task properties
+DUE_DATE=""
+PRIORITY=""
+TAGS=""
+RECURRENCE="none"
+SORT=""
+
 # =============================
 # Function for displaying help
 # =============================
 
 show_help() {
-    echo "TODO LIST PROGRAM"
-    echo "USAGE: ./todo.sh [OPTIONS]"
+    echo "========================================"
+    echo "TODO LIST MANAGER"
+    echo "========================================"
     echo ""
-    echo "--list NAME        Select a TODO list"
-    echo "--add TASK        Add a new task"
-    echo "--view        View tasks"
-    echo "--complete ID        Mark a task as completed"
-    echo "--delete ID        Delete a task"
-    echo "--update ID        Update an existing task"
-    echo "--search KEYWORD        Search tasks"
-    echo "--help        Display help"
+    echo "How to use: ./todo.sh --list NAME [ACTION] [OPTIONS]"
+    echo ""
+    echo "List Management:"
+    echo "    --list NAME        Select a TODO list"
+    echo ""
+    echo "Task Management:"
+    echo "    --add TASK        Add a new task"
+    echo "    --complete ID        Mark a task as completed"
+    echo "    --delete ID        Delete a task"
+    echo "    --modify ID        Modify an existing task"
+    echo ""
+    echo "Task Options:"
+    echo "    --due Date        Set task due date (YYYY-MM-DD)"
+    echo "    --priority LEVEL        Set priority (high/medium/low)"
+    echo "    --tag TAGS        Set comma-seperated tags"
+    echo "    --repeat TYPE        Set recurrence (daily/weekly/monthly)"
+    echo ""
+    echo "Display:"
+    echo "    --view        View tasks"
+    echo "    --search KEYWORD        Search tasks"
+    echo "    --sort FIELD        Sort by due or priority"
+    echo ""
+    echo "General:"
+    echo "    --help        Display this help message"
+    echo ""
+    echo "========================================"
 }
 
 # ============================
@@ -51,7 +77,7 @@ create_list() {
 
 select_list() {
     # TODO: Select an existing list
-    if [[ ! -f "$LIST_DIR/$LIST" ]]; then
+    if [[ ! -f "$LIST_DIR/$LIST.txt" ]]; then
         echo "Error: List '$LIST' does not exist."
         exit 1
     fi
@@ -77,8 +103,8 @@ complete_task() {
     # TODO: Marks a task as completed
 }
 
-update_task() {
-    # TODO: Update an existing task
+modify_task() {
+    # TODO: Modify an existing task
 }
 
 # =============================
@@ -153,13 +179,13 @@ parse_arguments() {
                 shift 2
                 ;;
 
-            --update)
+            --modify)
                 if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing task ID."
                     exit 1
                 fi
 
-                ACTION="update"
+                ACTION="modify"
                 TASK_ID="$2"
                 shift 2
                 ;;
@@ -173,6 +199,56 @@ parse_arguments() {
 
                 ACTION="search"
                 KEYWORD="$2"
+                shift 2
+                ;;
+
+            --due)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "Error: Missing due date."
+                    exit 1
+                fi
+
+                DUE_DATE="$2"
+                shift 2
+                ;;
+
+            --priority)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "Error: Missing priority."
+                    exit 1
+                fi
+
+                PRIORITY="$2"
+                shift 2
+                ;;
+
+            --tag)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "Error: Missing tags."
+                    exit 1
+                fi
+
+                TAGS="$2"
+                shift 2
+                ;;
+
+            --repeat)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "Error: missing recurrence type."
+                    exit 1
+                fi
+
+                RECURRENCE="$2"
+                shift 2
+                ;;
+
+            --sort)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "Error: Missing sorting field."
+                    exit 1
+                fi
+
+                SORT="$2"
                 shift 2
                 ;;
 
@@ -222,6 +298,8 @@ main() {
     # TODO: Initialise program
     initialise
 
+    welcome
+
     # TODO: Parse command-line arguments
     parse_arguments "$@"
 
@@ -260,8 +338,8 @@ main() {
             complete_task
             ;;
 
-        update)
-            update_task
+        modify)
+            modify_task
             ;;
 
         search)
