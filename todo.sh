@@ -192,6 +192,29 @@ parse_arguments() {
 }
 
 # ==================
+# Welcome screen
+# ==================
+
+welcome() {
+
+    echo "========================================"
+    echo "TODO LIST MANAGER"
+    echo "========================================"
+    echo ""
+    echo "Welcome to your personal task manager"
+    echo ""
+    echo "Organise your tasks and track progress"
+    echo ""
+    echo "----------------------------------------"
+    echo ""
+    echo "Use ./todo.sh --help to view commands."
+    echo ""
+    echo "========================================"
+    echo ""
+
+}
+
+# ==================
 # The main program
 # ==================
 
