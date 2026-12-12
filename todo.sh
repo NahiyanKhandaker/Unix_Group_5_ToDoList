@@ -88,23 +88,28 @@ select_list() {
 # ==============================
 
 add_task() {
-    # TODO: Add a task to the selected list
+    # TODO: Add a task to the selected lis
+    :
 }
 
 view_tasks() {
     # TODO: Display the tasks
+    :
 }
 
 delete_task() {
     # TODO: Delete a task
+    :
 }
 
 complete_task() {
     # TODO: Marks a task as completed
+    :
 }
 
 modify_task() {
     # TODO: Modify an existing task
+    :
 }
 
 # =============================
@@ -113,6 +118,7 @@ modify_task() {
 
 search_tasks() {
     # TODO: Search tasks by ketword or tag
+    :
 }
 
 # ===============================
