@@ -43,7 +43,7 @@ show_help() {
     echo "    --title TEXT        Set/Change an existing task title"
     echo "    --due Date          Set task due date (YYYY-MM-DD)"
     echo "    --priority LEVEL    Set priority (high/medium/low)"
-    echo "    --tag TAGS          Set comma-seperated tags"
+    echo "    --tag TAGS          Set comma-separated tags"
     echo "    --repeat TYPE       Set recurrence (daily/weekly/monthly)"
     echo ""
     echo "Display:"
@@ -73,23 +73,22 @@ initialise() {
 # ============================
 
 create_list() {
-    # TODO: Create a new list file
 
-    #Check list name was provided
+    # Check list name was provided
     if [[ -z "$LIST" ]]; then
-        echo "ERROR: Please provide list name"
+        echo "Error: Please provide list name"
         return 1
     fi
 
     #Only allow letters, numbers underscores and hyphens
     if [[ ! "$LIST" =~ ^[a-zA-Z0-9_-]+$ ]]; then
-        echo "ERROR: List names must only contain Numbers, Letters, - and _"
+        echo "Error: List names must only contain Numbers, Letters, - and _"
         return 1
     fi
 
     #Check if list already exists
     if [[ -f "$LIST_DIR/$LIST.txt" ]]; then
-        echo "ERROR: A list named '$LIST' already exists"
+        echo "Error: A list named '$LIST' already exists"
         return 1
     fi
 
@@ -97,13 +96,13 @@ create_list() {
     if touch "$LIST_DIR/$LIST.txt"; then
         echo "TODO list '$LIST' created successfully"
     else
-        echo "ERROR: List could not be created"
+        echo "Error: List could not be created"
         return 1
     fi
 }
 
 select_list() {
-    # TODO: Select an existing list
+
     if [[ ! -f "$LIST_DIR/$LIST.txt" ]]; then
         echo "Error: List '$LIST' does not exist."
         exit 1
@@ -118,35 +117,34 @@ select_list() {
 # ==============================
 
 add_task() {
-    # TODO: Add task to existing list
     
     # Check that the task description isn't empty
     if [[ -z "$TASK" ]]; then
-        echo "ERROR: Task description musnt be empty"
+        echo "Error: Task description must not be empty"
         return 1
     fi
 
     # Prevent pipes from disrupting file format
     if [[ "$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* || "$RECURRENCE" == *"|"* ]]; then
-        echo "ERROR: Task details cannot contain |."
+        echo "Error: Task details cannot contain |."
         return 1
     fi
 
     # Validate the priority
     if [[ -n "$PRIORITY" && ! "$PRIORITY" =~ ^(high|medium|low)$ ]]; then
-        echo "ERROR: Priority must be high, medium or low"
+        echo "Error: Priority must be high, medium or low"
         return 1
     fi
 
     # Validate due date
     if [[ -n "$DUE_DATE" && ! "$DUE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
-        echo "ERROR: Date must use format YYY-MM-DD"
+        echo "Error: Date must use format YYYY-MM-DD"
         return 1
     fi
 
-    #V alidate Recurrence
+    # Validate Recurrence
     if [[ ! "$RECURRENCE" =~ ^(none|daily|weekly|monthly)$ ]]; then
-        echo "ERROR: Invalid recurrence type"
+        echo "Error: Invalid recurrence type"
         return 1
     fi
 
@@ -156,7 +154,8 @@ add_task() {
         task_priority="$PRIORITY"
     fi
 
-    # Generate next task ID based on existing ID's
+    # Generate next task ID based on existing IDs
+    # Counts non-empty lines and adds 1 to get the next ID
     local task_id
     task_id=$(awk 'NF {count++} END {print count+1}' "$LIST_FILE")
 
@@ -173,13 +172,12 @@ add_task() {
         echo "Description: $TASK"
 
     else
-        echo "ERROR: Task could not be saved"
+        echo "Error: Task could not be saved"
         return 1
     fi
 }
 
 view_tasks() {
-    # TODO: Display the tasks
 
     # Check if list contains tasks
     if [[ ! -s "$LIST_FILE" ]]; then
@@ -192,6 +190,7 @@ view_tasks() {
     echo "========================================"
 
     # Read and display each task
+    # Splits each line on | into separate fields
     while IFS='|' read -r id title due priority tags status recurrence; do
 
         # Skip empty lines
@@ -217,17 +216,18 @@ view_tasks() {
 }
 
 delete_task() {
-    # TODO: Delete a task
 
     if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
-        echo "ERROR: Please provide a task ID"
+        echo "Error: Please provide a task ID"
         return 1
     fi
 
     # Create a temporary file
+    # Write changes to the temp file first, then replace the original 
+    # So the list isn't damaged if something fails
     local temp_file
     temp_file=$(mktemp "${LIST_FILE}.XXXXXX") || {
-        echo "ERROR: Could not create temporary list"
+        echo "Error: Could not create temporary list"
         return 1
     }
 
@@ -236,7 +236,9 @@ delete_task() {
     local id title due priority tags status recurrence
 
     # Read every task from original list
-    while IFS='|' read -r id title due priority tags status recurrence || [ -n "$id" ]]; do
+    # Splits each line on | into separate fields
+    # The || part makes sure the last line is read even if it has no newline
+    while IFS='|' read -r id title due priority tags status recurrence || [[ -n "$id" ]]; do
 
         # Skip empty lines
         [[ -z "$id" ]] && continue
@@ -260,7 +262,7 @@ delete_task() {
     # Check whether requested task existed
     if [[ "$found" -eq 0 ]]; then
         rm -f "$temp_file"
-        echo "ERROR: Task ID $TASK_ID does not exist"
+        echo "Error: Task ID $TASK_ID does not exist"
         return 1
     fi
 
@@ -270,23 +272,25 @@ delete_task() {
         echo "Remaining tasks have been renumbered"
     else
         rm -f "$temp_file"
-        echo "ERROR: Could not update TODO list"
+        echo "Error: Could not update TODO list"
         return 1
     fi
 }
 
 complete_task() {
-    # TODO: Marks a task as completed
 
     # Check that a valid ID is provided
     if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
-        echo "ERROR: Please provide task ID"
+        echo "Error: Please provide task ID"
         return 1
     fi
 
+    # Create a temporary file
+    # Write changes to the temp file first, then replace the original 
+    # So the list isn't damaged if something fails
     local temp_file
     temp_file=$(mktemp "${LIST_FILE}.XXXXXX") || {
-        echo "ERROR: Could not create temporary file"
+        echo "Error: Could not create temporary file"
         return 1
         
     }
@@ -294,7 +298,9 @@ complete_task() {
     local found=0
     local id title due priority tags status recurrence
 
-    # Read each task
+    # Read every task from original list
+    # Splits each line on | into separate fields
+    # The || part makes sure the last line is read even if it has no newline
     while IFS='|' read -r id title due priority tags status recurrence || [[ -n "$id" ]]; do
 
         [[ -z "$id" ]] && continue
@@ -324,7 +330,7 @@ complete_task() {
     # Check whether task existed
     if [[ "$found" -eq 0 ]]; then
         rm -f "$temp_file"
-        echo "ERROR: Task ID $TASK_ID does not exist"
+        echo "Error: Task ID $TASK_ID does not exist"
         return 1
     fi
 
@@ -333,55 +339,58 @@ complete_task() {
         echo "Task $TASK_ID marked as complete"
     else
         rm -f "$temp_file"
-        echo "ERROR: Could not update the TODO list"
+        echo "Error: Could not update the TODO list"
         return 1
     fi
 }
 
 modify_task() {
-    # TODO: Modify an existing task
 
     # Check that a valid task ID was provided
     if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
-        echo "ERROR: Please provide a valid ID"
+        echo "Error: Please provide a valid ID"
         return 1
     fi
 
     #Check at least one field was given
     if [[ -z "$TASK" && -z "$DUE_DATE" && -z "$PRIORITY" && -z "$TAGS" ]]; then
-        echo "ERROR: Please provide at least one field"
+        echo "Error: Please provide at least one field"
         return 1
     fi
 
     #Prevent pipes from disrupting the file format
     if [[ "$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* ]]; then
-        echo "ERROR: Task details cannot contain |."
+        echo "Error: Task details cannot contain |."
         return 1
     fi
 
     # Validate priority
     if [[ -n "$PRIORITY" && ! "$PRIORITY" =~ ^(high|medium|low)$ ]]; then
-        echo "ERROR: Priority must be high, medium or low"
+        echo "Error: Priority must be high, medium or low"
         return 1
     fi
 
     # Validate due date format
     if [[ -n "$DUE_DATE" && ! "$DUE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
-        echo "ERROR: Date must use format YYYY-MM-DD"
+        echo "Error: Date must use format YYYY-MM-DD"
         return 1
     fi
 
     # Create a temporary file
+    # Write changes to the temp file first, then replace the original 
+    # So the list isn't damaged if something fails
     local temp_file
     temp_file=$(mktemp "${LIST_FILE}.XXXXXX") || {
-        echo "ERROR: Could not create temporary file"
+        echo "Error: Could not create temporary file"
         return 1
     }
 
     local found=0
     local id title due priority tags status recurrence
 
-    # Read each task
+    # Read every task from original list
+    # Splits each line on | into separate fields
+    # The || part makes sure the last line is read even if it has no newline
     while IFS='|' read -r id title due priority tags status recurrence || [[ -n "$id" ]]; do
 
         [[ -z "$id" ]] && continue
@@ -407,7 +416,7 @@ modify_task() {
     # Check whether the task existed
     if [[ "$found" -eq 0 ]]; then
         rm -f "$temp_file"
-        echo "ERROR: Task ID $TASK_ID does not exist"
+        echo "Error: Task ID $TASK_ID does not exist"
         return 1
     fi
 
@@ -416,13 +425,16 @@ modify_task() {
         echo "Task $TASK_ID modified successfully"
     else
         rm -f "$temp_file"
-        echo "ERROR: Could not update the TODO list"
+        echo "Error: Could not update the TODO list"
         return 1
     fi
 }
 # ==============================
 # Functions for date handling
 # ==============================
+
+# YYYY-MM-DD dates can be compared like text 
+
 is_overdue(){
     local due="$1"
     [[ -z "$due" ]] && return 1 #empty due dates cant be overdue
@@ -459,11 +471,11 @@ next_due_date(){
     esac
 }
 
-
-
+# =============================
+# Function for sorting tasks
+# =============================
 
 sort_tasks() {
-    # TODO: Sorts tasks by due date/priority
 
     # Check list contains tasks
     if [[ ! -s "$LIST_FILE" ]]; then
@@ -474,20 +486,22 @@ sort_tasks() {
     # Sort based on selected field
     case "$SORT" in
 
+        # Sort by the 3rd field by due date
         due)
             sort -t '|' -k3,3 "$LIST_FILE"
             ;;
 
+        # puts 1/2/3 in front so high/medium/low sort in order, then cuts it off
         priority)
             awk -F'|' '
                 $4 == "high"   { print "1|" $0 }
                 $4 == "medium" { print "2|" $0 }
                 $4 == "low"    { print "3|" $0 }
-            '"$LIST_FILE" | sort -t '|' -k1,in | cut 0d'|' -f2-
+            ' "$LIST_FILE" | sort -t '|' -k1,1n | cut -d'|' -f2-
             ;;
 
         *)
-            echo "ERROR: Sort must be due or priority"
+            echo "Error: Sort must be due or priority"
             return 1 
             ;;
     esac
@@ -498,7 +512,6 @@ sort_tasks() {
 # =============================
 
 search_tasks() {
-    # TODO: Search tasks by ketword or tag
 
     # Check that a keyword was provided
     if [[ -z "$KEYWORD" ]]; then
@@ -509,6 +522,7 @@ search_tasks() {
     echo "Search results for: $KEYWORD"
 
     # Search through task titles and tags
+    # Case-insensitive matches on the title's 2nd field or tags 5th field
     local found
 
     found=$(awk -F'|' -v keyword="$KEYWORD" '
@@ -519,11 +533,17 @@ search_tasks() {
         echo "No matching tasks found"
         return 1
     fi
+
+    echo "$found"
 }
 
 # ===============================
 # Functions for argument parsing
 # ===============================
+
+# Loop through every argument user types
+# Each option takes the next word as its value, then shift 2 moves past both
+# If the value is missing or is another option (--something), show an error
 
 parse_arguments() {
 
@@ -533,7 +553,6 @@ parse_arguments() {
         case "$1" in
 
             --list)
-                # TODO: Reads list name
                 if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing list name."
                     exit 1
@@ -544,7 +563,6 @@ parse_arguments() {
                 ;;
 
             --add)
-                # TODO: Reads task description
                 if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing task description"
                     exit 1
@@ -556,13 +574,11 @@ parse_arguments() {
                 ;;
 
             --view)
-                #TODO: Set view option
                 ACTION="view"
                 shift
                 ;;
 
             --delete)
-                # TODO: Read task ID
                 if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing task ID."
                     exit 1
@@ -574,9 +590,8 @@ parse_arguments() {
                 ;;
 
             --complete)
-                # TODO: Read task ID
                 if [[ -z "$2" || "$2" == --* ]]; then
-                    echo "Error:Missing task ID."
+                    echo "Error: Missing task ID."
                     exit 1
                 fi
 
@@ -597,7 +612,6 @@ parse_arguments() {
                 ;;
 
             --search)
-                # TODO: Read search keyword
                 if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing search keyword"
                     exit 1
@@ -610,7 +624,7 @@ parse_arguments() {
 
             --title)
                 if [[ -z "$2" || "$2" == --* ]]; then
-                    echo "ERROR: Missing task title"
+                    echo "Error: Missing task title"
                     exit 1
                 fi
 
@@ -650,7 +664,7 @@ parse_arguments() {
 
             --repeat)
                 if [[ -z "$2" || "$2" == --* ]]; then
-                    echo "Error: missing recurrence type."
+                    echo "Error: Missing recurrence type."
                     exit 1
                 fi
 
@@ -723,12 +737,13 @@ welcome() {
 # ==================
 
 main() {
-    # TODO: Initialise program
+
     initialise
 
     welcome
 
-    # TODO: Parse command-line arguments
+    # Read the options the user provided and store em into variables
+
     parse_arguments "$@"
 
     # Check whether an action was provided
@@ -746,14 +761,15 @@ main() {
 
     # Check whether a list was selected
     if [[ -z "$LIST" ]]; then
-        echo "ERROR: Please select a TODO list using --list"
+        echo "Error: Please select a TODO list using --list"
         exit 1
     fi
 
     # Validate selected list
     select_list
 
-    # TODO: Execute requested operation
+    # Runs the function that matches chosen action
+
     case "$ACTION" in
 
         add)
