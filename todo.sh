@@ -88,7 +88,7 @@ create_list() {
     fi
 
     #Check if list already exists
-    if [[ -f "%LIST_DIR/$LIST.txt" ]]; then
+    if [[ -f "$LIST_DIR/$LIST.txt" ]]; then
         echo "ERROR: A list named '$LIST' already exists"
         return 1
     fi
@@ -127,7 +127,7 @@ add_task() {
     fi
 
     # Prevent pipes from disrupting file format
-    if [["$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* || "$RECURRENCE" == *"|"* ]]; then
+    if [[ "$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* || "$RECURRENCE" == *"|"* ]]; then
         echo "ERROR: Task details cannot contain |."
         return 1
     fi
@@ -281,7 +281,7 @@ complete_task() {
     # Check that a valid ID is provided
     if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
         echo "ERROR: Please provide task ID"
-        return=1
+        return 1
     fi
 
     local temp_file
@@ -579,7 +579,7 @@ parse_arguments() {
                 fi
 
                 SORT="$2"
-                ACTIO="sort"
+                ACTION="sort"
                 shift 2
                 ;;
 
