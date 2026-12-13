@@ -32,6 +32,7 @@ show_help() {
     echo ""
     echo "List Management:"
     echo "    --list NAME         Select a TODO list"
+    echo "    --create NAME       Create a new TODO list"
     echo ""
     echo "Task Management:"
     echo "    --add TASK          Add a new task"
@@ -196,6 +197,10 @@ view_tasks() {
         # Skip empty lines
         [[ -z "$id" ]] && continue
 
+        # Filters to skip tasks that don't match --priority or --tag if given
+        [[ -n "$PRIORITY" && "$priority" != "$PRIORITY" ]] && continue
+        [[ -n "$TAGS" && ",$tags," != *",$TAGS,"* ]] && continue
+
         # Display optional fields as N/A when empty
         due="${due:-N/A}"
         priority="${priority:-N/A}"
@@ -212,7 +217,7 @@ view_tasks() {
         echo "Recurrence:  $recurrence"
         echo "----------------------------------------"
 
-    done < "$LIST_FILE"
+    done < "${1:-$LIST_FILE}"
 }
 
 delete_task() {
@@ -484,20 +489,22 @@ sort_tasks() {
     fi
 
     # Sort based on selected field
+    # Sorted lines are passed to view_tasks so they show in the same format 
+    # And use the same filters
     case "$SORT" in
 
         # Sort by the 3rd field by due date
         due)
-            sort -t '|' -k3,3 "$LIST_FILE"
+            view_tasks <(sort -t '|' -k3,3 "$LIST_FILE")
             ;;
 
         # puts 1/2/3 in front so high/medium/low sort in order, then cuts it off
         priority)
-            awk -F'|' '
+            view_tasks <(awk -F'|' '
                 $4 == "high"   { print "1|" $0 }
                 $4 == "medium" { print "2|" $0 }
                 $4 == "low"    { print "3|" $0 }
-            ' "$LIST_FILE" | sort -t '|' -k1,1n | cut -d'|' -f2-
+            ' "$LIST_FILE" | sort -t '|' -k1,1n | cut -d'|' -f2-)
             ;;
 
         *)
@@ -534,7 +541,8 @@ search_tasks() {
         return 1
     fi
 
-    echo "$found"
+    # Pass the matching tasks to view_tasks so they show in same format
+    view_tasks <(echo "$found")
 }
 
 # ===============================
