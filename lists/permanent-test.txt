@@ -1,3 +1,3 @@
-1|Study||medium||incomplete|none
+1|Study||medium||complete|none
 2|Sleep||medium||incomplete|none
 3|Status||medium||incomplete|none
