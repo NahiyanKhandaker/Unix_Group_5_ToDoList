@@ -31,27 +31,28 @@ show_help() {
     echo "How to use: ./todo.sh --list NAME [ACTION] [OPTIONS]"
     echo ""
     echo "List Management:"
-    echo "    --list NAME        Select a TODO list"
+    echo "    --list NAME         Select a TODO list"
     echo ""
     echo "Task Management:"
-    echo "    --add TASK        Add a new task"
-    echo "    --complete ID        Mark a task as completed"
-    echo "    --delete ID        Delete a task"
-    echo "    --modify ID        Modify an existing task"
+    echo "    --add TASK          Add a new task"
+    echo "    --complete ID       Mark a task as completed"
+    echo "    --delete ID         Delete a task"
+    echo "    --modify ID         Modify an existing task"
     echo ""
     echo "Task Options:"
-    echo "    --due Date        Set task due date (YYYY-MM-DD)"
-    echo "    --priority LEVEL        Set priority (high/medium/low)"
-    echo "    --tag TAGS        Set comma-seperated tags"
-    echo "    --repeat TYPE        Set recurrence (daily/weekly/monthly)"
+    echo "    --title TEXT        Set/Change an existing task title"
+    echo "    --due Date          Set task due date (YYYY-MM-DD)"
+    echo "    --priority LEVEL    Set priority (high/medium/low)"
+    echo "    --tag TAGS          Set comma-seperated tags"
+    echo "    --repeat TYPE       Set recurrence (daily/weekly/monthly)"
     echo ""
     echo "Display:"
-    echo "    --view        View tasks"
-    echo "    --search KEYWORD        Search tasks"
+    echo "    --view              View tasks"
+    echo "    --search KEYWORD    Search tasks"
     echo "    --sort FIELD        Sort by due or priority"
     echo ""
     echo "General:"
-    echo "    --help        Display this help message"
+    echo "    --help              Display this help message"
     echo ""
     echo "========================================"
 }
@@ -339,7 +340,85 @@ complete_task() {
 
 modify_task() {
     # TODO: Modify an existing task
-    :
+
+    # Check that a valid task ID was provided
+    if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
+        echo "ERROR: Please provide a valid ID"
+        return 1
+    fi
+
+    #Check at least one field was given
+    if [[ -z "$TASK" && -z "$DUE_DATE" && -z "$PRIORITY" && -z "$TAGS" ]]; then
+        echo "ERROR: Please provide at least one field"
+        return 1
+    fi
+
+    #Prevent pipes from disrupting the file format
+    if [[ "$TASK" == *"|"* || "$DUE_DATE" == *"|"* || "$PRIORITY" == *"|"* || "$TAGS" == *"|"* ]]; then
+        echo "ERROR: Task details cannot contain |."
+        return 1
+    fi
+
+    # Validate priority
+    if [[ -n "$PRIORITY" && ! "$PRIORITY" =~ ^(high|medium|low)$ ]]; then
+        echo "ERROR: Priority must be high, medium or low"
+        return 1
+    fi
+
+    # Validate due date format
+    if [[ -n "$DUE_DATE" && ! "$DUE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+        echo "ERROR: Date must use format YYYY-MM-DD"
+        return 1
+    fi
+
+    # Create a temporary file
+    local temp_file
+    temp_file=$(mktemp "${LIST_FILE}.XXXXXX") || {
+        echo "ERROR: Could not create temporary file"
+        return 1
+    }
+
+    local found=0
+    local id title due priority tags status recurrence
+
+    # Read each task
+    while IFS='|' read -r id title due priority tags status recurrence || [[ -n "$id" ]]; do
+
+        [[ -z "$id" ]] && continue
+
+        # Find the requested task
+        if [[ "$id" == "$TASK_ID" ]]; then
+            found=1
+
+            # Update only the fields that were provided
+            [[ -n "$TASK" ]] && title="$TASK"
+            [[ -n "$DUE_DATE" ]] && due="$DUE_DATE"
+            [[ -n "$PRIORITY" ]] && priority="$PRIORITY"
+            [[ -n "$TAGS" ]] && tags="$TAGS"
+        fi
+
+        # Save the task, preserving all other information
+        printf '%s|%s|%s|%s|%s|%s|%s\n' \
+            "$id" "$title" "$due" "$priority" \
+            "$tags" "$status" "$recurrence" >> "$temp_file"
+
+    done < "$LIST_FILE"
+
+    # Check whether the task existed
+    if [[ "$found" -eq 0 ]]; then
+        rm -f "$temp_file"
+        echo "ERROR: Task ID $TASK_ID does not exist"
+        return 1
+    fi
+
+    # Replace the original list
+    if mv "$temp_file" "$LIST_FILE"; then
+        echo "Task $TASK_ID modified successfully"
+    else
+        rm -f "$temp_file"
+        echo "ERROR: Could not update the TODO list"
+        return 1
+    fi
 }
 
 sort_tasks() {
@@ -443,6 +522,16 @@ parse_arguments() {
                 shift 2
                 ;;
 
+            --title)
+                if [[ -z "$2" || "$2" == --* ]]; then
+                    echo "ERROR: Missing task title"
+                    exit 1
+                fi
+
+                TASK="$2"
+                shift 2
+                ;;
+                
             --due)
                 if [[ -z "$2" || "$2" == --* ]]; then
                     echo "Error: Missing due date."
