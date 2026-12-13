@@ -145,7 +145,7 @@ add_task() {
     fi
 
     #V alidate Recurrence
-    if [[ ! "$RECURRENCE" =~ ^(none|daily|weekly|monthly|yearly)$ ]]; then
+    if [[ ! "$RECURRENCE" =~ ^(none|daily|weekly|monthly)$ ]]; then
         echo "ERROR: Invalid recurrence type"
         return 1
     fi
