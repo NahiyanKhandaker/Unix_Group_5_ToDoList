@@ -1,1 +1,6 @@
+# temp files left if todo.sh crashes mid-edit
+lists/*.txt.*
+
+# submission ZIP (Zip archive)
+*.zip
 
