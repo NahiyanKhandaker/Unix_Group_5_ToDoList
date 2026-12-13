@@ -420,6 +420,47 @@ modify_task() {
         return 1
     fi
 }
+# ==============================
+# Functions for date handling
+# ==============================
+is_overdue(){
+    local due="$1"
+    [[ -z "$due" ]] && return 1 #empty due dates cant be overdue
+    local today
+    today=$(date +%Y-%m-%d)
+    #returns 1 if its not due and 0 if it is
+    if [[ "$due" < "$today" ]]; then
+        return 0
+    fi
+    return 1
+}
+
+# prints the next due date  for recurring task if theres none returns 1
+next_due_date(){
+    local due="$1"
+    local recurrence="$2"
+    
+    case "$recurrence" in 
+    daily)
+        echo "$(date -d "$due +1 day" +%Y-%m-%d)"
+        return 0
+        ;;
+    weekly)
+        echo "$(date -d "$due +1 week" +%Y-%m-%d)"
+        return 0
+        ;;
+    monthly) # Monthly uses date's rollover (31st jan gives early March instead of 28/29 of feb).
+        echo "$(date -d "$due +1 month" +%Y-%m-%d)"
+        return 0
+        ;;
+    *)
+        return 1
+        ;;
+    esac
+}
+
+
+
 
 sort_tasks() {
     # TODO: Sorts tasks by due date/priority
