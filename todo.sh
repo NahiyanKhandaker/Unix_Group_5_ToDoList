@@ -252,7 +252,7 @@ delete_task() {
         # Write the task to temp file
         printf '%s|%s|%s|%s|%s|%s|%s\n' \
             "$new_id" "$title" "$due" "$priority" \
-            "$tags" "$ststus" "$recurrence" >> "$temp_file"
+            "$tags" "$status" "$recurrence" >> "$temp_file"
 
     done < "$LIST_FILE"
 
@@ -280,7 +280,7 @@ complete_task() {
     # Check that a valid ID is provided
     if [[ -z "$TASK_ID" || ! "$TASK_ID" =~ ^[0-9]+$ ]]; then
         echo "ERROR: Please provide task ID"
-        return 1
+        return=1
     fi
 
     local temp_file
@@ -300,7 +300,7 @@ complete_task() {
 
         # Find the requested task
         if [[ "$id" == "$TASK_ID" ]]; then
-            found 1
+            found=1
 
             # Check whether it is already complete
             if [[ "$status" == "complete" ]]; then
