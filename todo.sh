@@ -464,7 +464,33 @@ next_due_date(){
 
 sort_tasks() {
     # TODO: Sorts tasks by due date/priority
-    :
+
+    # Check list contains tasks
+    if [[ ! -s "$LIST_FILE" ]]; then
+        echo "This TODO list is empty"
+        return 1
+    fi
+
+    # Sort based on selected field
+    case "$SORT" in
+
+        due)
+            sort -t '|' -k3,3 "$LIST_FILE"
+            ;;
+
+        priority)
+            awk -F'|' '
+                $4 == "high"   { print "1|" $0 }
+                $4 == "medium" { print "2|" $0 }
+                $4 == "low"    { print "3|" $0 }
+            '"$LIST_FILE" | sort -t '|' -k1,in | cut 0d'|' -f2-
+            ;;
+
+        *)
+            echo "ERROR: Sort must be due or priority"
+            return 1 
+            ;;
+    esac
 }
 
 # =============================
@@ -473,7 +499,26 @@ sort_tasks() {
 
 search_tasks() {
     # TODO: Search tasks by ketword or tag
-    :
+
+    # Check that a keyword was provided
+    if [[ -z "$KEYWORD" ]]; then
+        echo "Error: Please provide a search keyword"
+        return 1
+    fi
+
+    echo "Search results for: $KEYWORD"
+
+    # Search through task titles and tags
+    local found
+
+    found=$(awk -F'|' -v keyword="$KEYWORD" '
+        tolower($2) ~ tolower(keyword) || tolower($5) ~ tolower(keyword) ' "$LIST_FILE")
+
+    # Check for results
+    if [[ -z "$found" ]]; then
+        echo "No matching tasks found"
+        return 1
+    fi
 }
 
 # ===============================
