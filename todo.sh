@@ -201,6 +201,11 @@ view_tasks() {
         [[ -n "$PRIORITY" && "$priority" != "$PRIORITY" ]] && continue
         [[ -n "$TAGS" && ",$tags," != *",$TAGS,"* ]] && continue
 
+        # Mark tasks whose due date has passed and ones that arent completed yet
+        if [[ "$status" != "complete" ]] && is_overdue "$due"; then
+            due="$due (OVERDUE)"
+        fi
+
         # Display optional fields as N/A when empty
         due="${due:-N/A}"
         priority="${priority:-N/A}"
@@ -302,6 +307,7 @@ complete_task() {
 
     local found=0
     local id title due priority tags status recurrence
+    local new_task=""
 
     # Read every task from original list
     # Splits each line on | into separate fields
@@ -323,6 +329,13 @@ complete_task() {
 
             # Update its status
             status="complete"
+            
+            # If it repeats, use next_due_date to build the next copy
+            if [[ "$recurrence" != "none" && -n "$due" ]]; then
+                local new_due
+                new_due=$(next_due_date "$due" "$recurrence")
+                new_task="$title|$new_due|$priority|$tags|incomplete|$recurrence"
+            fi
         fi
 
         # Write the task, preserving all other info
@@ -342,6 +355,14 @@ complete_task() {
     # Replace the original list
     if mv "$temp_file" "$LIST_FILE"; then
         echo "Task $TASK_ID marked as complete"
+
+        # If the task repeats, add the next copy with a new ID
+        if [[ -n "$new_task" ]]; then
+            local next_id
+            next_id=$(awk 'NF {count++} END {print count+1}' "$LIST_FILE")
+            echo "$next_id|$new_task" >> "$LIST_FILE"
+            echo "Next repeat added as task $next_id"
+        fi
     else
         rm -f "$temp_file"
         echo "Error: Could not update the TODO list"
